@@ -5,7 +5,6 @@ import { Link, Navigate } from 'react-router-dom';
 import {
   CreditCard,
   Search,
-  Clock,
   Plus,
   Check,
   AlertTriangle,

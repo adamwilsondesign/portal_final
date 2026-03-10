@@ -2,7 +2,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { paymentHistory as historicalPayments } from '../data';
 import { Navigate } from 'react-router-dom';
-import { Download, FileText } from 'lucide-react';
+import { Download } from 'lucide-react';
 import type { Transaction } from '../types';
 
 export default function ReceiptsPage() {

@@ -14,7 +14,6 @@ import {
   Search,
   Bell,
   ChevronDown,
-  FileText,
   AlertCircle,
   Settings,
   CreditCard,
