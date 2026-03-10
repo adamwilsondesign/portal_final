@@ -11,6 +11,14 @@
   --color-warning: #dd6b20;
   --color-danger: #e53e3e;
   --color-sidebar: #f8fafc;
+  --color-utilities-green: #065f46;
+  --color-utilities-light: #047857;
+  --color-utilities-accent: #10b981;
+  --color-utilities-sky: #ecfdf5;
+  --color-poa-slate: #334155;
+  --color-poa-light: #475569;
+  --color-poa-accent: #64748b;
+  --color-poa-sky: #f1f5f9;
 }
 
 body {
@@ -68,4 +76,31 @@ button:active:not(:disabled) {
 }
 .cart-badge-pop {
   animation: cartPop 0.3s ease;
+}
+
+/* Step timeline connector */
+.step-connector {
+  position: absolute;
+  background-color: #e2e8f0;
+  transition: background-color 0.3s ease;
+}
+.step-connector.completed { background-color: #38a169; }
+.step-connector.failed { background-color: #e53e3e; }
+
+/* Pulse dot for live indicators */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.pulse-dot {
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+/* Slide in animation */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useEntity } from '../context/EntityContext';
 import { Building2, Lock, Mail, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
@@ -8,7 +9,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('••••••••');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const [ssoRedirecting, setSsoRedirecting] = useState<string | null>(null);
+  const { login, loginAsGuest } = useAuth();
+  const { branding } = useEntity();
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -28,16 +31,31 @@ export default function LoginPage() {
     setLoading(false);
   };
 
+  const handleSSOLogin = async (providerName: string) => {
+    setSsoRedirecting(providerName);
+    await new Promise((r) => setTimeout(r, 1500));
+    const success = login('david.chen@email.com');
+    if (success) {
+      navigate('/dashboard');
+    }
+    setSsoRedirecting(null);
+  };
+
+  const handleGuestContinue = () => {
+    loginAsGuest();
+    navigate('/services');
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Auth0-style login card */}
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
           {/* Header */}
-          <div className="bg-kingston-blue px-8 py-8 text-center">
-            <Building2 className="w-10 h-10 text-kingston-gold mx-auto mb-3" />
-            <h1 className="text-xl font-bold text-white">MyKingston</h1>
-            <p className="text-blue-200 text-sm mt-1">Sign in to your citizen account</p>
+          <div className="px-8 py-8 text-center" style={{ background: branding.headerBg }}>
+            <Building2 className="w-10 h-10 text-white/80 mx-auto mb-3" />
+            <h1 className="text-xl font-bold text-white">{branding.name}</h1>
+            <p className="text-white/70 text-sm mt-1">Sign in to your citizen account</p>
           </div>
 
           {/* Form */}
@@ -106,11 +124,53 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="text-center text-sm text-gray-500">
+            {/* SSO Providers */}
+            <div className="space-y-2.5">
+              {branding.ssoProviders.map((provider) => (
+                <button
+                  key={provider.id}
+                  type="button"
+                  onClick={() => handleSSOLogin(provider.name)}
+                  disabled={!!ssoRedirecting}
+                  className="w-full flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium transition-all border-none cursor-pointer disabled:opacity-60"
+                  style={{
+                    backgroundColor: provider.bgColor,
+                    color: provider.textColor,
+                  }}
+                >
+                  <span>
+                    {ssoRedirecting === provider.name
+                      ? `Redirecting to ${provider.name}...`
+                      : `Sign in with ${provider.name}`}
+                  </span>
+                  <span
+                    className="text-[10px] font-mono px-1.5 py-0.5 rounded"
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.2)',
+                      color: provider.textColor,
+                    }}
+                  >
+                    {provider.protocol}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="text-center text-sm text-gray-500 pt-2">
               <p>Don't have an account?</p>
               <a href="#" className="text-kingston-accent font-medium hover:underline">
-                Register for MyKingston
+                Register for {branding.name}
               </a>
+            </div>
+
+            <div className="text-center pt-1">
+              <button
+                type="button"
+                onClick={handleGuestContinue}
+                className="text-sm text-gray-400 hover:text-gray-600 hover:underline bg-transparent border-none cursor-pointer p-0"
+              >
+                Continue as Guest
+              </button>
             </div>
           </form>
         </div>

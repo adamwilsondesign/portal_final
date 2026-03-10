@@ -2,14 +2,18 @@ import { useState } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useEntity } from '../context/EntityContext';
 import { Lock, ChevronDown, Tag } from 'lucide-react';
 import type { Transaction } from '../types';
 
 export default function CheckoutPage() {
   const { items, subtotal, convenienceFeeTotal, tax, total, clearCart, setCompletedTransaction, addTransaction } = useCart();
   const { user } = useAuth();
+  const { branding } = useEntity();
   const navigate = useNavigate();
   const [processing, setProcessing] = useState(false);
+  const [processingPhase, setProcessingPhase] = useState<'authorizing' | 'authorized' | 'settling' | null>(null);
+  const [authCode, setAuthCode] = useState('');
   const [contactEmail, setContactEmail] = useState(user?.email || '');
   const [billingName, setBillingName] = useState(user?.name || '');
   const [billingAddress, setBillingAddress] = useState(user?.address || '');
@@ -29,8 +33,19 @@ export default function CheckoutPage() {
     e.preventDefault();
     setProcessing(true);
 
-    // Simulate payment processing
-    await new Promise((r) => setTimeout(r, 2500));
+    // Phase 1: Authorizing payment
+    setProcessingPhase('authorizing');
+    await new Promise((r) => setTimeout(r, 1500));
+
+    // Phase 2: Authorization approved
+    const generatedAuthCode = `AUTH-${Math.floor(Math.random() * 900000 + 100000)}`;
+    setAuthCode(generatedAuthCode);
+    setProcessingPhase('authorized');
+    await new Promise((r) => setTimeout(r, 500));
+
+    // Phase 3: Processing settlement
+    setProcessingPhase('settling');
+    await new Promise((r) => setTimeout(r, 500));
 
     const txnId = `TXN-KNG-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(Math.random() * 9000 + 1000)}`;
     const transaction: Transaction = {
@@ -41,6 +56,14 @@ export default function CheckoutPage() {
       status: 'completed',
       transactionId: txnId,
       municipalSyncStatus: Math.random() > 0.3 ? 'synced' : 'pending',
+      authorization: {
+        authCode: generatedAuthCode,
+        status: 'settled',
+        timestamp: new Date().toISOString(),
+        processorRef: `MONERIS-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(Math.random() * 900000 + 100000)}`,
+        cardLast4: cardNumber.slice(-4) || '4829',
+        cardBrand: 'Visa',
+      },
     };
 
     setCompletedTransaction(transaction);
@@ -50,12 +73,42 @@ export default function CheckoutPage() {
     navigate('/confirmation');
   };
 
+  const renderProcessingState = () => {
+    if (processingPhase === 'authorizing') {
+      return (
+        <>
+          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          Authorizing payment...
+        </>
+      );
+    }
+    if (processingPhase === 'authorized') {
+      return (
+        <>
+          <svg className="w-5 h-5 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>Authorization approved <span className="font-mono text-xs opacity-75">{authCode}</span></span>
+        </>
+      );
+    }
+    if (processingPhase === 'settling') {
+      return (
+        <>
+          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          Processing settlement...
+        </>
+      );
+    }
+    return null;
+  };
+
   return (
     <div className="shopify-checkout min-h-screen bg-[#fafafa]">
       {/* Shopify-style top bar */}
       <div className="bg-white border-b border-gray-200">
         <div className="max-w-6xl mx-auto px-4 py-4">
-          <h1 className="text-xl font-semibold text-gray-900">MyKingston — Checkout</h1>
+          <h1 className="text-xl font-semibold text-gray-900">{branding.name} — Checkout</h1>
         </div>
       </div>
 
@@ -221,10 +274,7 @@ export default function CheckoutPage() {
                 className="w-full bg-[#1773b0] text-white py-4 rounded-lg font-semibold text-base hover:bg-[#145f91] transition-colors border-none cursor-pointer disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {processing ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    Processing payment...
-                  </>
+                  renderProcessingState()
                 ) : (
                   <>
                     <Lock className="w-4 h-4" />

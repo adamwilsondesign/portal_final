@@ -18,6 +18,23 @@ function formatDueDate(dateStr?: string) {
   return { text: `Due ${formatted}`, urgent: false, formatted };
 }
 
+function sourceSystemBadge(sourceSystem?: string) {
+  if (!sourceSystem) return null;
+  const abbrev =
+    sourceSystem === 'SAP Financial' ? 'SAP' :
+    sourceSystem === 'Parking Enforcement System' ? 'PES' :
+    sourceSystem === 'Kingston Transit' ? 'KT' :
+    sourceSystem === 'ActiveNet (Parks)' ? 'ActiveNet' :
+    sourceSystem === 'Utilities Kingston CIS' ? 'UTL-CIS' :
+    sourceSystem === 'Provincial Offences Court (ICON)' ? 'ICON' :
+    sourceSystem;
+  return (
+    <span className="text-[10px] font-mono bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
+      {abbrev}
+    </span>
+  );
+}
+
 export default function OutstandingBalances() {
   const { isAuthenticated } = useAuth();
   const { addItem, isInCart } = useCart();
@@ -51,6 +68,7 @@ export default function OutstandingBalances() {
             <tr className="bg-gray-50 border-b border-gray-200">
               <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Service</th>
               <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3 hidden md:table-cell">Account #</th>
+              <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3 hidden lg:table-cell">Source System</th>
               <th className="text-left text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3 hidden sm:table-cell">Due Date</th>
               <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Amount</th>
               <th className="text-right text-xs font-medium text-gray-500 uppercase tracking-wider px-5 py-3">Action</th>
@@ -70,6 +88,9 @@ export default function OutstandingBalances() {
                   </td>
                   <td className="px-5 py-4 hidden md:table-cell">
                     <span className="text-sm font-mono text-gray-600">{item.accountNumber}</span>
+                  </td>
+                  <td className="px-5 py-4 hidden lg:table-cell">
+                    {sourceSystemBadge(item.sourceSystem)}
                   </td>
                   <td className="px-5 py-4 hidden sm:table-cell">
                     {due && (

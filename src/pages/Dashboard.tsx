@@ -4,7 +4,6 @@ import { outstandingBalances, paymentHistory } from '../data';
 import { Link, Navigate } from 'react-router-dom';
 import {
   CreditCard,
-  Search,
   Plus,
   Check,
   AlertTriangle,
@@ -12,7 +11,7 @@ import {
   Calendar,
   ArrowRight,
   AlertCircle,
-  FileText,
+  Link2,
 } from 'lucide-react';
 
 function formatDueDate(dateStr?: string) {
@@ -87,21 +86,25 @@ export default function Dashboard() {
           <p className="text-xs text-gray-400 mt-1">Transit Pass — $45.00</p>
         </div>
 
+        {/* Linked Accounts Card */}
         <div className="bg-white rounded-xl border border-gray-200 p-5 card-hover">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Quick Actions</span>
+            <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Linked Accounts</span>
             <div className="w-8 h-8 bg-kingston-sky rounded-lg flex items-center justify-center">
-              <CreditCard className="w-4 h-4 text-kingston-accent" />
+              <Link2 className="w-4 h-4 text-kingston-accent" />
             </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Link to="/services" className="inline-flex items-center gap-1.5 text-sm text-kingston-accent hover:underline no-underline">
-              <Search className="w-3.5 h-3.5" /> Look Up Service
-            </Link>
-            <Link to="/balances" className="inline-flex items-center gap-1.5 text-sm text-kingston-accent hover:underline no-underline">
-              <FileText className="w-3.5 h-3.5" /> View All Balances
-            </Link>
-          </div>
+          {user?.posId && (
+            <p className="text-xs font-mono text-gray-600 bg-gray-50 px-2 py-1 rounded mb-2 truncate">
+              {user.posId}
+            </p>
+          )}
+          <p className="text-sm font-semibold text-gray-900">
+            {user?.linkedAccounts?.length ?? 0} systems linked
+          </p>
+          <Link to="/settings" className="text-xs text-kingston-accent hover:underline no-underline mt-1 inline-flex items-center gap-1">
+            <CreditCard className="w-3 h-3" /> Manage
+          </Link>
         </div>
       </div>
 
@@ -126,6 +129,15 @@ export default function Dashboard() {
                 <div className="flex-1 mr-3 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <h3 className="text-sm font-semibold text-gray-900">{item.name}</h3>
+                    {item.sourceSystem && (
+                      <span className="text-[10px] font-mono bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
+                        {item.sourceSystem === 'SAP Financial' ? 'SAP' :
+                         item.sourceSystem === 'Parking Enforcement System' ? 'PES' :
+                         item.sourceSystem === 'Kingston Transit' ? 'KT' :
+                         item.sourceSystem === 'ActiveNet (Parks)' ? 'ActiveNet' :
+                         item.sourceSystem}
+                      </span>
+                    )}
                     {item.category === 'Property Tax' && (
                       <span className="text-[10px] bg-amber-50 text-amber-700 px-1.5 py-0.5 rounded-full font-medium">
                         +2% fee
